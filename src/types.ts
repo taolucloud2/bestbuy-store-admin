@@ -41,7 +41,7 @@ export interface ProductStat {
   productName: string;
   views: number;
   addToCart: number;
-  addToCartRate: number;
+  addToCartRate: number | null;
 }
 
 export interface TrafficReport {

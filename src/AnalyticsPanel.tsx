@@ -87,7 +87,7 @@ export default function AnalyticsPanel() {
         <>
           <p className="analytics-updated">
             Last updated {clock(report.generatedAt)} · Data from Azure Stream
-            Analytics
+            Analytics · New activity appears within about 1–2 minutes
           </p>
 
           <section className="stat-grid" aria-label="Summary">
@@ -164,7 +164,11 @@ export default function AnalyticsPanel() {
                       <td>{product.productName}</td>
                       <td>{product.views}</td>
                       <td>{product.addToCart}</td>
-                      <td>{product.addToCartRate}%</td>
+                      <td>
+                        {product.addToCartRate === null
+                          ? "—"
+                          : `${product.addToCartRate}%`}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
