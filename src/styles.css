@@ -111,3 +111,87 @@ body {
   background: #dff6dd;
   color: #0e5c0b;
 }
+
+/* Admin tabs */
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.admin-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: inherit;
+  font-size: 1rem;
+  padding: 6px 12px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.admin-tab:hover,
+.admin-tab:focus-visible {
+  opacity: 1;
+}
+
+.admin-tab.active {
+  border-bottom-color: #ffe000;
+  font-weight: 600;
+  opacity: 1;
+}
+
+/* Analytics */
+.analytics-updated {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.stat-label {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #0046be;
+}
+
+.stat-note {
+  color: #555;
+  font-size: 0.85rem;
+}
+
+.analytics-section {
+  margin-bottom: 32px;
+}
+
+.alert-list {
+  list-style: none;
+  padding: 0;
+}
+
+.alert-item {
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  border-left: 4px solid #c62828;
+  background: #fdecea;
+  border-radius: 4px;
+}

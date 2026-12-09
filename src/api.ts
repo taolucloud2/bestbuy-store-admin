@@ -1,4 +1,4 @@
-import { Order, OrderFilter } from "./types";
+import { Order, OrderFilter, TrafficReport } from "./types";
 
 /** List orders (nginx forwards /makeline to makeline-service). */
 export async function fetchOrders(filter: OrderFilter): Promise<Order[]> {
@@ -35,4 +35,10 @@ export function formatPrice(amount: number): string {
 /** Format an ISO date as a short local date and time. */
 export function formatTime(iso?: string): string {
   return iso ? new Date(iso).toLocaleString("en-CA") : "-";
+}
+
+export async function fetchTraffic(minutes: number): Promise<TrafficReport> {
+  const res = await fetch(`/analytics/traffic?minutes=${minutes}`);
+  if (!res.ok) throw new Error(`Failed to load analytics (${res.status})`);
+  return res.json();
 }
