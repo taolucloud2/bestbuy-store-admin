@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchTraffic } from "./api";
-import { TrafficReport } from "./types";
+import { fetchSalesSummary, fetchTraffic, formatPrice } from "./api";
+import { SalesSummary, TrafficReport } from "./types";
 
 const RANGES = [
   { value: 15, label: "15 min" },
@@ -27,28 +27,46 @@ function percent(part: number, total: number): string {
 export default function AnalyticsPanel() {
   const [minutes, setMinutes] = useState(60);
   const [report, setReport] = useState<TrafficReport | null>(null);
+  const [sales, setSales] = useState<SalesSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [salesError, setSalesError] = useState<string | null>(null);
 
-  const loadReport = useCallback(async () => {
-    try {
-      setReport(await fetchTraffic(minutes));
+  // Sales and traffic come from different services, so one failing does not hide the other
+  const loadAll = useCallback(async () => {
+    const [trafficResult, salesResult] = await Promise.allSettled([
+      fetchTraffic(minutes),
+      fetchSalesSummary(),
+    ]);
+
+    if (trafficResult.status === "fulfilled") {
+      setReport(trafficResult.value);
       setError(null);
-    } catch (err) {
-      console.error(err);
-      setError("Could not load analytics. Order processing is not affected.");
-    } finally {
-      setLoading(false);
+    } else {
+      console.error(trafficResult.reason);
+      setError(
+        "Could not load traffic analytics. Order processing is not affected.",
+      );
     }
+
+    if (salesResult.status === "fulfilled") {
+      setSales(salesResult.value);
+      setSalesError(null);
+    } else {
+      console.error(salesResult.reason);
+      setSalesError("Could not load sales summary.");
+    }
+
+    setLoading(false);
   }, [minutes]);
 
   // Separate timer from orders, so an analytics failure never blocks fulfillment
   useEffect(() => {
     setLoading(true);
-    loadReport();
-    const timer = setInterval(loadReport, REFRESH_MS);
+    loadAll();
+    const timer = setInterval(loadAll, REFRESH_MS);
     return () => clearInterval(timer);
-  }, [loadReport]);
+  }, [loadAll]);
 
   const totals = report?.totals ?? { phone: 0, tablet: 0, desktop: 0 };
   const totalEvents = totals.phone + totals.tablet + totals.desktop;
@@ -59,8 +77,57 @@ export default function AnalyticsPanel() {
 
   return (
     <>
+      <h2 className="page-title">Business Analytics</h2>
+
+      <section className="analytics-section">
+        <h3>Sales</h3>
+        {salesError && <p className="status-error">{salesError}</p>}
+        {!sales && !salesError && <p>Loading sales...</p>}
+        {sales && (
+          <table className="cart-table">
+            <thead>
+              <tr>
+                <th></th>
+                {sales.periods.map((p) => (
+                  <th key={p.key}>{p.label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Orders</th>
+                {sales.periods.map((p) => (
+                  <td key={p.key}>{p.orders}</td>
+                ))}
+              </tr>
+              <tr>
+                <th scope="row">Fulfilled</th>
+                {sales.periods.map((p) => (
+                  <td key={p.key}>
+                    {p.fulfilled} ({percent(p.fulfilled, p.orders)})
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <th scope="row">Revenue</th>
+                {sales.periods.map((p) => (
+                  <td key={p.key}>{formatPrice(p.revenue)}</td>
+                ))}
+              </tr>
+              <tr>
+                <th scope="row">Average order</th>
+                {sales.periods.map((p) => (
+                  <td key={p.key}>{formatPrice(p.averageOrder)}</td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        )}
+        <p className="stat-note">Data from Azure Cosmos DB (order records).</p>
+      </section>
+
       <div className="admin-toolbar">
-        <h2 className="page-title">Traffic Analytics</h2>
+        <h3>Customer Traffic</h3>
         <div role="group" aria-label="Time range">
           {RANGES.map((r) => (
             <button
@@ -74,7 +141,7 @@ export default function AnalyticsPanel() {
               {r.label}
             </button>
           ))}{" "}
-          <button className="btn btn-secondary" onClick={loadReport}>
+          <button className="btn btn-secondary" onClick={loadAll}>
             Refresh
           </button>
         </div>
@@ -90,7 +157,7 @@ export default function AnalyticsPanel() {
             Analytics · New activity appears within about 1–2 minutes
           </p>
 
-          <section className="stat-grid" aria-label="Summary">
+          <section className="stat-grid" aria-label="Traffic summary">
             <div className="stat-card">
               <span className="stat-label">Total events</span>
               <span className="stat-value">{totalEvents}</span>

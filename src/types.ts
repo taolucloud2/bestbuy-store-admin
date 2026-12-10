@@ -53,3 +53,18 @@ export interface TrafficReport {
   alerts: TrafficAlert[];
   products: ProductStat[];
 }
+
+export interface SalesPeriod {
+  key: string;
+  label: string;
+  since: string;
+  orders: number;
+  fulfilled: number;
+  revenue: number;
+  averageOrder: number;
+}
+
+export interface SalesSummary {
+  generatedAt: string;
+  periods: SalesPeriod[];
+}
