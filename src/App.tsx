@@ -15,7 +15,7 @@ export default function App() {
   return (
     <>
       <header className="admin-header">
-        <h1>Best Buy Store Admin</h1>
+        <h1>Best Buy Store Admin Portal</h1>
         <nav className="admin-tabs" aria-label="Admin sections">
           {TABS.map((t) => (
             <button
